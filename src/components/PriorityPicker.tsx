@@ -1,24 +1,28 @@
 import { useTheme } from "@/hooks/useTheme"
+import { Priority } from "@/types/flows"
 import { colorWithOpacity } from "@/utils/colors"
 import Ionicons from "@expo/vector-icons/Ionicons"
 import { StyleSheet, View } from "react-native"
 import { Dropdown } from "react-native-element-dropdown"
 
 const Priorities = {
-  low: { label: "Low", id: 1, color: "green" },
-  medium: { label: "Medium", id: 2, color: "yellow" },
-  high: { label: "High", id: 3, color: "red" },
+  low: { label: "Low", id: 1, color: "#4FDD4F" },
+  medium: { label: "Medium", id: 2, color: "#FFD700" },
+  high: { label: "High", id: 3, color: "#FF4500" },
 }
 
 export type PriorityPickerProps = {
-  onChange: (value: string) => void
+  value?: Priority
+  onChange: (value: Priority) => void
 }
 
-export function PriorityPicker({ onChange }: PriorityPickerProps) {
+export function PriorityPicker({ value, onChange }: PriorityPickerProps) {
   const theme = useTheme()
+
   return (
     <View>
       <Dropdown
+        value={value}
         onChange={onChange}
         data={Object.values(Priorities)}
         labelField="label"
@@ -45,7 +49,13 @@ export function PriorityPicker({ onChange }: PriorityPickerProps) {
           color: theme.input.placeholder,
           marginLeft: 8,
         }}
-        renderLeftIcon={() => <Ionicons name="flag" size={20} color="gray" />}
+        renderLeftIcon={() => (
+          <Ionicons
+            name="flag"
+            size={20}
+            color={value?.color ?? theme.input.placeholder}
+          />
+        )}
         iconStyle={styles.icon}
         itemTextStyle={{
           color: theme.input.text,
@@ -57,7 +67,7 @@ export function PriorityPicker({ onChange }: PriorityPickerProps) {
 
 const styles = StyleSheet.create({
   dropdown: {
-    borderRadius: 4,
+    borderRadius: 8,
     padding: 12,
   },
   icon: {

@@ -2,20 +2,46 @@ import { PriorityPicker } from "@/components/PriorityPicker"
 import { ThemedButton } from "@/components/ThemedButton"
 import { ThemedText } from "@/components/ThemedText"
 import { ThemedTextInput } from "@/components/ThemedTextInput"
+import { FlowItem } from "@/db/schema"
 import { useTheme } from "@/hooks/useTheme"
+import { Priority } from "@/types/flows"
 import Ionicons from "@expo/vector-icons/Ionicons"
+import { useMemo, useState } from "react"
 import { Pressable, StyleSheet, View } from "react-native"
 import { ScrollView } from "react-native-gesture-handler"
 import { useSafeAreaInsets } from "react-native-safe-area-context"
 
 export type FlowItemFormProps = {
+  flowId: number
+  onSubmit: (values: FlowItem) => void
   onClose?: () => void
 }
 
-export function FlowItemForm({ onClose }: FlowItemFormProps) {
+const initialValues = {
+  title: "",
+  description: "",
+  priority: 1,
+}
+
+export function FlowItemForm({ flowId, onSubmit, onClose }: FlowItemFormProps) {
   const theme = useTheme()
   const insets = useSafeAreaInsets()
-  const isValid = true
+  const [priority, setPriority] = useState<Priority>()
+  const [form, setForm] = useState<FlowItem>({
+    ...initialValues,
+    flowId,
+    priority: priority?.id ?? 1,
+  })
+
+  const isValid = useMemo(() => {
+    return form.title.length > 0 && form.description.length > 0
+  }, [form])
+
+  const handleSubmit = () => {
+    if (!isValid) return
+    onSubmit(form)
+  }
+
   return (
     <View style={styles.container}>
       <View style={styles.header}>
@@ -36,18 +62,24 @@ export function FlowItemForm({ onClose }: FlowItemFormProps) {
       </View>
       <ScrollView showsVerticalScrollIndicator={false}>
         <View style={styles.inputContainer}>
-          <ThemedTextInput placeholder="Task name" />
           <ThemedTextInput
+            value={form.title}
+            onChangeText={(text) => setForm({ ...form, title: text })}
+            placeholder="Task name"
+          />
+          <ThemedTextInput
+            value={form.description}
+            onChangeText={(text) => setForm({ ...form, description: text })}
             multiline
             numberOfLines={3}
             placeholder="Task description"
           />
-          <PriorityPicker onChange={console.log} />
+          <PriorityPicker value={priority} onChange={setPriority} />
         </View>
       </ScrollView>
 
       <View style={{ paddingHorizontal: 16, paddingBottom: insets.bottom }}>
-        <ThemedButton disabled={!isValid} onPress={() => {}}>
+        <ThemedButton disabled={!isValid} onPress={handleSubmit}>
           <ThemedText
             style={{
               color: "#000",

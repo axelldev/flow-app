@@ -6,6 +6,8 @@ import { ThemedText } from "@/components/ThemedText"
 import { ThemedView } from "@/components/ThemedView"
 import { IconName } from "@/constants/Icons"
 import { db, schema } from "@/db"
+import { createFlowItem } from "@/db/flowItems"
+import { FlowItem } from "@/db/schema"
 import { useTheme } from "@/hooks/useTheme"
 import { eq } from "drizzle-orm"
 import { useLiveQuery } from "drizzle-orm/expo-sqlite"
@@ -42,6 +44,14 @@ export default function FlowDetailScreen() {
 
   const closeForm = () => setFormVisible(false)
 
+  const handleSubmit = async (values: FlowItem) => {
+    try {
+      await createFlowItem(values)
+    } catch (error) {
+      console.error("Failed to create flow item:", error)
+    }
+  }
+
   return (
     <ThemedView safeArea style={styles.container}>
       <View style={styles.headerContainer}>
@@ -77,7 +87,11 @@ export default function FlowDetailScreen() {
           keyboardVerticalOffset={70}
           style={{ flex: 1 }}
         >
-          <FlowItemForm onClose={closeForm} />
+          <FlowItemForm
+            flowId={flow.id}
+            onClose={closeForm}
+            onSubmit={handleSubmit}
+          />
         </KeyboardAvoidingView>
       </BottomSheet>
     </ThemedView>
